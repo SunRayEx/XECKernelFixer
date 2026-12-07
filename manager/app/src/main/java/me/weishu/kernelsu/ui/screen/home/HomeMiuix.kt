@@ -58,7 +58,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeveloperBoard
 import androidx.compose.material.icons.rounded.Download
@@ -341,7 +340,7 @@ fun HomePagerMiuix(
                     DeviceSection(state = state, onRefresh = actions.onRefresh)
 
                     Xc8SectionLabel(text = stringResource(R.string.home8_section_security))
-                    SecurityPanel(state = state, onJailbreak = actions.onJailbreakClick)
+                    SecurityPanel(state = state)
                     // 无 root 时超级用户/授权记录没有可操作内容，也不再给出
                     // 指向已隐藏主分页的入口。
                     if (state.isRootAvailable || BuildConfig.PREVIEW_UNLOCK_ALL) {
@@ -1081,9 +1080,9 @@ private fun UpdateCard(
     }
 }
 
-/** 安全状态：SELinux / SUSFS / Seccomp / 启动状态 / 越狱入口。 */
+/** 安全状态：SELinux / SUSFS / Seccomp / 启动状态。 */
 @Composable
-private fun SecurityPanel(state: HomeUiState, onJailbreak: () -> Unit) {
+private fun SecurityPanel(state: HomeUiState) {
     // 文案统一走 HomeStatItem.kt 里的 selinuxLabel()：设备表 / 安全面板 / 数据面板
     // 三处曾经各抄一份 when，删一处就会漏一处。
     val selinuxText = selinuxLabel(state.systemInfo.selinuxStatus)
@@ -1172,17 +1171,6 @@ private fun SecurityPanel(state: HomeUiState, onJailbreak: () -> Unit) {
                 }
             },
         )
-        // 没有 root 时保留手动越狱入口；之前只有“越狱设备重启后”的 hero 状态
-        // 才能触发，普通无 root 设备看不到入口。
-        if (!state.isRootAvailable) {
-            Xc8Row(
-                title = stringResource(R.string.home_jailbreak),
-                subtitle = stringResource(R.string.home_jailbreak_entry_summary),
-                leading = Icons.Rounded.Bolt,
-                onClick = onJailbreak,
-                trailing = { Xc8Chevron() },
-            )
-        }
     }
 }
 
