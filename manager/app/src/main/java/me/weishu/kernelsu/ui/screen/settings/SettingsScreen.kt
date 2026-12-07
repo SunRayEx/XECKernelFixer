@@ -51,6 +51,7 @@ fun SettingPager(
         onOpenWallpaper = { navigator.push(Route.Wallpaper) },
         onOpenProfileTemplate = { navigator.push(Route.AppProfileTemplate) },
         onOpenRemoteAssistant = { navigator.push(Route.RemoteAssistant) },
+        onOpenPrivilege = { navigator.push(Route.Privilege()) },
         onOpenTools = { navigator.push(Route.Tools) },
         onOpenSusfs = { navigator.push(Route.Susfs) },
         onSetSuCompatMode = viewModel::setSuCompatMode,
