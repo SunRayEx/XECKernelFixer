@@ -16,6 +16,7 @@ package me.weishu.kernelsu.ui.screen.tools
  * 不再一组一张卡；评分卡从雷达改成"大数字 + 九格"。
  */
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -33,6 +34,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
@@ -53,7 +55,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.core.content.ContextCompat
+import com.xecpro.kernel.XecMagicaService
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.privilege.AutoReplayService
 import me.weishu.kernelsu.privilege.StealthEntrance
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.design.panel.Xc8Chevron
@@ -199,6 +204,30 @@ fun ToolsScreen() {
                             subtitle = stringResource(R.string.hma_oss_summary),
                             leading = Icons.Rounded.Apps,
                             onClick = { navigator.push(Route.HmaOss) },
+                            trailing = { Xc8Chevron() },
+                        )
+                        // 越狱 / late-load 入口：与首页 hero 的恢复链一致，
+                        // 不再只在“越狱待激活”状态下才可达。
+                        Xc8Row(
+                            title = stringResource(R.string.tools_jailbreak_title),
+                            subtitle = stringResource(R.string.tools_jailbreak_summary),
+                            leading = Icons.Rounded.FlashOn,
+                            onClick = {
+                                runCatching {
+                                    context.startService(Intent(context, XecMagicaService::class.java))
+                                }
+                                runCatching {
+                                    ContextCompat.startForegroundService(
+                                        context,
+                                        Intent(context, AutoReplayService::class.java),
+                                    )
+                                }
+                                Toast.makeText(
+                                    context,
+                                    R.string.jailbreak_resume_started,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            },
                             trailing = { Xc8Chevron() },
                         )
                         Xc8Row(
