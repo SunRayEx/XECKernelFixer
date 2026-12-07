@@ -256,18 +256,6 @@ fun SettingPagerMiuix(
                         }
                     }
 
-                    // SUSFS 管理页不依赖“内核接口已就绪”才出现：无 root 时页面自己
-                    // 会说明不可用，但入口必须始终可见。
-                    Xc8Panel(modifier = Modifier.padding(top = 12.dp)) {
-                        Xc8Row(
-                            title = stringResource(id = R.string.susfs_manager_title),
-                            subtitle = stringResource(id = R.string.susfs_open_summary),
-                            leading = Icons.Rounded.Tune,
-                            onClick = actions.onOpenSusfs,
-                            trailing = { Xc8Chevron() },
-                        )
-                    }
-
                     KsuIsValid {
                         Xc8Panel(modifier = Modifier.padding(top = 12.dp)) {
                             val suCompatModeItems = listOf(
@@ -416,6 +404,15 @@ fun SettingPagerMiuix(
                                         enabled = susfsAvailable,
                                     )
                                 },
+                            )
+                            // SUSFS 管理页：总开关之下给一个"进去细调"的入口，
+                            // 与 SukiSU Nova 一致 —— 隐藏路径 / 伪装 / 日志都在那一页。
+                            Xc8Row(
+                                title = stringResource(id = R.string.susfs_manager_title),
+                                subtitle = stringResource(id = R.string.susfs_open_summary),
+                                leading = Icons.Rounded.Tune,
+                                onClick = actions.onOpenSusfs,
+                                trailing = { Xc8Chevron() },
                             )
                             // 内置 TEE/TS 引擎总开关。只关伪造的证明链，不动 root：
                             // 引擎是纯用户态注入，LKM、su、模块、隐藏全部照常。
