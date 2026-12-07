@@ -1,6 +1,7 @@
 package me.weishu.kernelsu.ui.component
 
 import androidx.compose.runtime.Composable
+import me.weishu.kernelsu.BuildConfig
 import me.weishu.kernelsu.Natives
 
 @Composable
@@ -10,7 +11,7 @@ fun KsuIsValid(
     val isManager = Natives.isManager
     val ksuVersion = if (isManager) Natives.version else null
 
-    if (ksuVersion != null) {
+    if (ksuVersion != null || BuildConfig.PREVIEW_UNLOCK_ALL) {
         content()
     }
 }
