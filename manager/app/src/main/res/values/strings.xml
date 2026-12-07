@@ -123,8 +123,6 @@ Aborted — the device was NOT rebooted.</string>
     <string name="send_log">Send logs</string>
     <string name="safe_mode">Safe mode</string>
     <string name="jailbreak_mode">Jailbreak mode</string>
-    <string name="tools_jailbreak_title">Jailbreak / late-load</string>
-    <string name="tools_jailbreak_summary">Re-inject the kernel module; use it for the first jailbreak or after a reboot.</string>
     <string name="home_jailbreak">Jailbreak</string>
     <string name="home_jailbreak_entry_summary">Use Magica to regain root on this boot</string>
     <string name="jailbreak_timeout">Jailbreak may have failed, please check logs</string>
