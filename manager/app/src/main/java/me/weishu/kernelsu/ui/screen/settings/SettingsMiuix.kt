@@ -18,7 +18,6 @@ import androidx.compose.material.icons.automirrored.rounded.Article
 import androidx.compose.material.icons.automirrored.rounded.Rule
 import androidx.compose.material.icons.rounded.Adb
 import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
@@ -59,6 +58,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.BuildConfig
 import me.weishu.kernelsu.ui.component.KsuIsValid
 import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
 import me.weishu.kernelsu.ui.component.miuix.SendLogDialog
@@ -95,7 +95,7 @@ fun SettingPagerMiuix(
     val enableBlur = LocalEnableBlur.current
     val backdrop = rememberBlurBackdrop(enableBlur)
     val blurActive = backdrop != null
-    val barColor = if (blurActive) Color.Transparent else colorScheme.surface.copy(alpha = 1f)
+    val barColor = Color.Transparent
     val loadingDialog = rememberLoadingDialog()
     val showUninstallDialog = rememberSaveable { mutableStateOf(false) }
     val showUnloadConfirm = rememberSaveable { mutableStateOf(false) }
@@ -127,7 +127,7 @@ fun SettingPagerMiuix(
             IslandTopBar(
                 islandTitle = stringResource(R.string.settings),
                 islandLive = null,
-                statusActive = me.weishu.kernelsu.Natives.isFullFeatured(),
+                statusActive = me.weishu.kernelsu.Natives.isFullFeatured() || BuildConfig.PREVIEW_UNLOCK_ALL,
             ) {
                 TopAppBar(
                     color = Color.Transparent,
@@ -386,6 +386,9 @@ fun SettingPagerMiuix(
                                 },
                             )
                             val susfsAvailable = uiState.isSusfsEnabled != null
+                            // TEE 引擎 / 软重启都依赖管理器侧 root shell；没有 root
+                            // 时整行置灰，避免“点了才失败”的假可用。
+                            val advancedAvailable = me.weishu.kernelsu.Natives.isFullFeatured() || BuildConfig.PREVIEW_UNLOCK_ALL
                             Xc8Row(
                                 title = stringResource(id = R.string.settings_susfs),
                                 subtitle = stringResource(id = R.string.settings_susfs_summary),
@@ -417,16 +420,20 @@ fun SettingPagerMiuix(
                                 title = stringResource(id = R.string.settings_tee_engine),
                                 subtitle = stringResource(id = R.string.settings_tee_engine_summary),
                                 leading = Icons.Rounded.AdminPanelSettings,
-                                onClick = { actions.onSetTeeEngineEnabled(!uiState.isTeeEngineEnabled) },
+                                enabled = advancedAvailable,
+                                onClick = if (advancedAvailable) {
+                                    { actions.onSetTeeEngineEnabled(!uiState.isTeeEngineEnabled) }
+                                } else null,
                                 trailing = {
                                     Xc8Switch(
                                         checked = uiState.isTeeEngineEnabled,
                                         onCheckedChange = actions.onSetTeeEngineEnabled,
+                                        enabled = advancedAvailable,
                                     )
                                 },
                             )
                             // late-load 下软重启不可用（内核还没接管），开关与整行一起禁用。
-                            val softRebootEnabled = !uiState.isLateLoadMode
+                            val softRebootEnabled = !uiState.isLateLoadMode && advancedAvailable
                             Xc8Row(
                                 title = stringResource(id = R.string.settings_soft_reboot),
                                 subtitle = stringResource(id = R.string.settings_soft_reboot_summary),
@@ -516,10 +523,12 @@ fun SettingPagerMiuix(
                                 )
                             },
                         )
-                        PanelOpacityRow(
-                            percent = uiState.panelOpacity,
-                            onChange = actions.onSetPanelOpacity,
-                        )
+                        if (!uiState.componentTransparent) {
+                            PanelOpacityRow(
+                                percent = uiState.panelOpacity,
+                                onChange = actions.onSetPanelOpacity,
+                            )
+                        }
                     }
 
                     if (uiState.isLkmMode) {
@@ -547,13 +556,6 @@ fun SettingPagerMiuix(
                             subtitle = stringResource(id = R.string.tools_summary),
                             leading = Icons.Rounded.Handyman,
                             onClick = actions.onOpenTools,
-                            trailing = { Xc8Chevron() },
-                        )
-                        Xc8Row(
-                            title = stringResource(R.string.hma_oss_title),
-                            subtitle = stringResource(R.string.hma_oss_summary),
-                            leading = Icons.Rounded.Apps,
-                            onClick = actions.onOpenHmaOss,
                             trailing = { Xc8Chevron() },
                         )
                         Xc8Row(
