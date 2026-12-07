@@ -115,6 +115,7 @@
     <string name="tools_jailbreak_title">越狱 / Late-load</string>
     <string name="tools_jailbreak_summary">重新注入内核模块；适用于首次越狱或重启后恢复。</string>
     <string name="home_jailbreak">越狱</string>
+    <string name="home_jailbreak_entry_summary">使用 Magica 在当前开机重新获取 Root</string>
     <string name="jailbreak_timeout">越狱可能失败，请检查日志</string>
     <string name="jailbreak_reboot_warning">当前处于越狱模式，重启后将失去 Root 权限，开机后需要重新越狱。确定要重启吗？</string>
     <string name="safe_mode_module_disabled">处于安全模式下，禁止安装模块</string>

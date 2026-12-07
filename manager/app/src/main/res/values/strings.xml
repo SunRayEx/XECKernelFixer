@@ -126,6 +126,7 @@ Aborted — the device was NOT rebooted.</string>
     <string name="tools_jailbreak_title">Jailbreak / late-load</string>
     <string name="tools_jailbreak_summary">Re-inject the kernel module; use it for the first jailbreak or after a reboot.</string>
     <string name="home_jailbreak">Jailbreak</string>
+    <string name="home_jailbreak_entry_summary">Use Magica to regain root on this boot</string>
     <string name="jailbreak_timeout">Jailbreak may have failed, please check logs</string>
     <string name="jailbreak_reboot_warning">You are in Jailbreak mode. Rebooting will lose root access, and you will have to jailbreak again after the device starts up. Reboot anyway?</string>
     <string name="safe_mode_module_disabled">Module installation is disabled in safe mode</string>

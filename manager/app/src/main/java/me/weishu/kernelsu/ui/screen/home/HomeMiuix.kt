@@ -58,6 +58,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeveloperBoard
 import androidx.compose.material.icons.rounded.Download
@@ -340,7 +341,7 @@ fun HomePagerMiuix(
                     DeviceSection(state = state, onRefresh = actions.onRefresh)
 
                     Xc8SectionLabel(text = stringResource(R.string.home8_section_security))
-                    SecurityPanel(state = state)
+                    SecurityPanel(state = state, onJailbreak = actions.onJailbreakClick)
                     // 无 root 时超级用户/授权记录没有可操作内容，也不再给出
                     // 指向已隐藏主分页的入口。
                     if (state.isRootAvailable || BuildConfig.PREVIEW_UNLOCK_ALL) {
@@ -1080,15 +1081,15 @@ private fun UpdateCard(
     }
 }
 
-/** 安全状态：SELinux / SUSFS / Seccomp / 启动状态，异常档直接给标签。 */
+/** 安全状态：SELinux / SUSFS / Seccomp / 启动状态 / 越狱入口。 */
 @Composable
-private fun SecurityPanel(state: HomeUiState) {
+private fun SecurityPanel(state: HomeUiState, onJailbreak: () -> Unit) {
     // 文案统一走 HomeStatItem.kt 里的 selinuxLabel()：设备表 / 安全面板 / 数据面板
     // 三处曾经各抄一份 when，删一处就会漏一处。
     val selinuxText = selinuxLabel(state.systemInfo.selinuxStatus)
     val seccompText = seccompLabel(state.systemInfo.seccompStatus)
-    // SUSFS 行：null = 探测不到（无 root / shell 失败）→ 整行隐藏；
-    // "unsupport" = 内核没打 SUSFS 补丁，明确告知用户而不是静默。
+    // SUSFS 行始终显示：null 只代表"没探测到"，不是"这一项不存在"。
+    // "unsupport" = 内核没打 SUSFS 补丁，明确告知用户而不是静默隐藏。
     val susfsVersion = state.susfsVersion
     Xc8Panel {
         Xc8Row(
@@ -1107,29 +1108,32 @@ private fun SecurityPanel(state: HomeUiState) {
                 )
             },
         )
-        if (susfsVersion != null) {
-            val susfsSupported = susfsVersion != "unsupport"
-            val susfsText = when {
-                !susfsSupported -> stringResource(R.string.home_susfs_unsupported)
-                state.susfsVariant != null -> "$susfsVersion · ${state.susfsVariant}"
-                else -> susfsVersion
-            }
-            Xc8Row(
-                title = stringResource(R.string.home_susfs_status),
-                subtitle = susfsText,
-                leading = Icons.Rounded.Extension,
-                trailing = {
-                    Xc8Tag(
-                        text = if (susfsSupported) {
-                            stringResource(R.string.home8_tag_on)
-                        } else {
-                            stringResource(R.string.home8_tag_off)
-                        },
-                        tone = if (susfsSupported) Xc8Tone.Success else Xc8Tone.Neutral,
-                    )
-                },
-            )
+        val susfsSupported = susfsVersion != null && susfsVersion != "unsupport"
+        val susfsText = when {
+            susfsVersion == null -> stringResource(R.string.home8_tag_undetected)
+            !susfsSupported -> stringResource(R.string.home_susfs_unsupported)
+            state.susfsVariant != null -> "$susfsVersion · ${state.susfsVariant}"
+            else -> susfsVersion
         }
+        Xc8Row(
+            title = stringResource(R.string.home_susfs_status),
+            subtitle = susfsText,
+            leading = Icons.Rounded.Extension,
+            trailing = {
+                Xc8Tag(
+                    text = when {
+                        susfsVersion == null -> stringResource(R.string.home8_tag_undetected)
+                        susfsSupported -> stringResource(R.string.home8_tag_on)
+                        else -> stringResource(R.string.home8_tag_off)
+                    },
+                    tone = when {
+                        susfsVersion == null -> Xc8Tone.Neutral
+                        susfsSupported -> Xc8Tone.Success
+                        else -> Xc8Tone.Neutral
+                    },
+                )
+            },
+        )
         Xc8Row(
             title = stringResource(R.string.home_seccomp_status),
             leading = Icons.Rounded.FilterList,
@@ -1168,6 +1172,17 @@ private fun SecurityPanel(state: HomeUiState) {
                 }
             },
         )
+        // 没有 root 时保留手动越狱入口；之前只有“越狱设备重启后”的 hero 状态
+        // 才能触发，普通无 root 设备看不到入口。
+        if (!state.isRootAvailable) {
+            Xc8Row(
+                title = stringResource(R.string.home_jailbreak),
+                subtitle = stringResource(R.string.home_jailbreak_entry_summary),
+                leading = Icons.Rounded.Bolt,
+                onClick = onJailbreak,
+                trailing = { Xc8Chevron() },
+            )
+        }
     }
 }
 
