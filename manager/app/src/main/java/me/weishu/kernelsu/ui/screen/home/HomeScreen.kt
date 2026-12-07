@@ -79,6 +79,8 @@ fun HomePager(
                 }
             }
         },
+        // GhostLock 提权 / 越狱控制台。
+        onOpenPrivilege = { navigator.push(Route.Privilege()) },
         // 底栏第 0 页 → 第 1 页（超级用户）。用分页状态而不是 push 一条路由：
         // 超级用户不是一个能"返回"的独立页面，它就是底栏那一页。
         onOpenSuperuser = { mainPagerState.animateToPage(1) },

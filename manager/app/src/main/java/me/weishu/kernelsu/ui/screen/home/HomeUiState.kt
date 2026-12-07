@@ -121,6 +121,8 @@ data class HomeActions(
     val onInstallClick: () -> Unit,
     val onOpenUrl: (String) -> Unit,
     val onJailbreakClick: () -> Unit = {},
+    /** GhostLock 提权 / 越狱控制台。 */
+    val onOpenPrivilege: () -> Unit = {},
     /** 底栏第一页 → 第二页（超级用户）。 */
     val onOpenSuperuser: () -> Unit = {},
     /** 授权记录（Sulog）。 */
